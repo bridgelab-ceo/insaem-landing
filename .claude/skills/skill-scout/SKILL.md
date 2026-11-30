@@ -29,7 +29,9 @@ description: "스킬 비서. 대표님이 새로 시작하거나 진행 중인 �
 대표님이 "새 프로젝트: <이름> — <목표/마감>"이라고 하면 바로 `projects.md`에 넣고 2~5단계를 진행해 보고한다.
 
 ### ② 새 세션 감지 (정기 확인)
-1. `list_sessions`(mine: true)를 최신순으로 보며 `projects.md`의 "마지막 확인" 이후 **새로 만들어졌거나 업데이트된** 세션만 고른다. 새 세션이 하나도 없으면 **바로 끝낸다** (한 줄 기록만).
+1. `list_sessions`(mine: true, **limit: 100**)로 `has_more`가 false가 될 때까지 `after_id`로 **모든 페이지**를 넘기며, `projects.md`의 "마지막 확인" 이후 **새로 만들어졌거나(`created_at`) 업데이트된(`updated_at`)** 세션만 고른다.
+   - ⚠️ 목록은 **세션 시작 순서**로 정렬된다. 앞쪽 몇 개만 보면 예전에 시작한 감시 중 프로젝트의 최근 활동을 놓친다. 반드시 전부 보거나, 감시 중 세션은 `get_session`으로 직접 확인한다.
+   - 해당 세션이 하나도 없으면 **바로 끝낸다** (한 줄 기록만).
 2. 세션마다 `title`, `post_turn_summary`, `task_summary`를 보고, 필요하면 `get_session`으로 연결 저장소(`session_context.sources`)와 결과물 이름(`external_metadata.artifacts[].title`)을 본다.
 3. 그래도 목적이 불분명하면 `list_events`(kinds: ["user"], limit: 30)를 부르고, 결과가 파일로 저장되면
    `python3 -I <이 폴더>/scripts/session_texts.py <그 파일> 300` 으로 대표님이 직접 쓴 요청만 읽는다.
